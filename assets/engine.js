@@ -11,7 +11,7 @@ export const valuesOf = v => v.values || Array.from({ length: Math.floor((v.max 
 const drawVars = (vars, rnd) => Object.fromEntries(Object.entries(vars).map(([k, v]) => { const xs = valuesOf(v); return [k, xs[Math.floor(rnd() * xs.length)]]; }));
 
 export function instantiate(q, rnd = Math.random, fixed) {
-  let scope = {};
+  let scope = {}; const rounded = [];
   if (q.vars) {
     scope = fixed ? { ...fixed } : drawVars(q.vars, rnd);
     for (const [k, e] of Object.entries(q.calc || {})) scope[k] = new Function(...Object.keys(scope), `return (${e})`)(...Object.values(scope));
@@ -20,10 +20,10 @@ export function instantiate(q, rnd = Math.random, fixed) {
     const v = scope[k];
     if (v === undefined || (typeof v === 'number' && !Number.isFinite(v))) throw new Error(`${q.id}: ค่า ${k} ใช้ไม่ได้`);
     if (typeof v !== 'number') return v;
-    const r = +v.toFixed(d ?? 4) || 0;
+    const r = +v.toFixed(d ?? 4) || 0; if (s === q.stem && Math.abs(r - v) > 1e-9) rounded.push(k);
     return r.toLocaleString('en-US', d === undefined ? { maximumFractionDigits: 4 } : { minimumFractionDigits: +d, maximumFractionDigits: +d }).replace('-', '−');
   });
-  return { ...q, stem: fill(q.stem), choices: q.choices.map(fill), why: q.why.map(fill) };
+  return { ...q, stem: fill(q.stem), choices: q.choices.map(fill), why: q.why.map(fill), ...(fixed && { rounded }) };
 }
 
 export function present(q, rnd = Math.random) {

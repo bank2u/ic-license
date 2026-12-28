@@ -52,9 +52,10 @@ for (const p of bp.papers) {
       if (/ถูกทุกข้อ|ผิดทุกข้อ|ไม่มีข้อใดถูก|ข้อ\s?[กขคง](\s|$)|ถูกทั้งข้อ/.test(q.choices.join('|'))) err(`${t}: ตัวเลือกอ้างตำแหน่ง`);
       if (/\*\*ไม่/.test(q.stem)) neg++;
       try {
-        let near = false;
+        let near = false, lossy = false;
         for (const v of combos(q)) {
           const x = instantiate(q, undefined, v), a = x.choices.map(numeric);
+          if (x.rounded?.length && !lossy) { lossy = true; warn(`${t}: โจทย์แสดง ${x.rounded.join(', ')} แบบปัดเศษ คนที่คิดตามโจทย์อาจได้ไม่ตรงเฉลย ${JSON.stringify(v)}`); }
           if (q.vars && !near && a.slice(1).some(b => Math.abs(a[0] - b) / Math.max(Math.abs(a[0]), Math.abs(b)) < .01)) { near = true; warn(`${t}: ตัวลวงใกล้คำตอบไม่ถึง 1% เมื่อ ${JSON.stringify(v)}`); }
           if (new Set(x.choices.map(s => s.trim())).size < 4) { err(`${t}: ตัวเลือกซ้ำ ${JSON.stringify(x.choices)}`); break; }
           if (/NaN|Infinity|undefined|\{\{/.test(JSON.stringify([x.stem, x.choices, x.why]))) { err(`${t}: template ไม่สมบูรณ์`); break; }

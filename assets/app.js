@@ -49,7 +49,7 @@ function recommend(p, d) {
   const low = cs.filter(c => acc(c.id) !== null && acc(c.id) < .7).sort((a, b) => lost(b) - lost(a))[0];
   if (low) return [low, `เสียราว ${lost(low).toFixed(1)} ข้อจากบทนี้ มากที่สุดในบทที่ฝึกแล้ว`];
   const next = cs.find(c => !S.read[c.id]); if (next) return [next, 'บทถัดไปที่ยังไม่ได้อ่าน'];
-  const un = cs.find(c => acc(c.id) === null); return un ? [un, 'อ่านแล้ว แต่ยังฝึกไม่ถึง 5 ข้อ'] : [cs[0], ''];
+  const un = cs.find(c => acc(c.id) === null); return un ? [un, 'อ่านแล้ว แต่ยังฝึกไม่ถึง 5 ข้อ'] : [cs[0] || chaptersOf(p)[0], ''];
 }
 async function directory(sel) {
   const p = paper(), d = await load(p.id), cs = chaptersOf(p), wr = wrongIds(p), got = Math.round(cs.reduce((n, c) => n + c.quota * (acc(c.id) ?? 0), 0)), done = cs.filter(c => acc(c.id) !== null).length;
