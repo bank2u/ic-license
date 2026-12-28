@@ -49,8 +49,9 @@ for (const p of bp.papers) {
       if (q.choices?.length !== 4 || q.why?.length !== 4) { err(`${t}: choices/why ต้องมี 4`); continue; }
       if (q.why.some(w => !w || w.length < 12)) err(`${t}: why สั้นเกินไป`);
       if (stems.has(q.stem)) err(`${t}: โจทย์ซ้ำกับ ${stems.get(q.stem)}`); stems.set(q.stem, t);
-      if (/ถูกทุกข้อ|ผิดทุกข้อ|ไม่มีข้อใดถูก|ข้อ\s?[กขคง](\s|$)|ถูกทั้งข้อ/.test(q.choices.join('|'))) err(`${t}: ตัวเลือกอ้างตำแหน่ง`);
+      if (/ถูกทุกข้อ|ผิดทุกข้อ|ไม่มีข้อใดถูก|ข้อ(\s[กขคง]|[กขค])(\s|$)|ถูกทั้งข้อ/.test(q.choices.join('|'))) err(`${t}: ตัวเลือกอ้างตำแหน่ง`);
       if (/\*\*ไม่/.test(q.stem)) neg++;
+      if (/\^/.test(Object.values(q.calc || {}).join())) err(`${t}: calc ใช้ ^ ไม่ได้ ให้ใช้ **`);
       try {
         let near = false, lossy = false;
         for (const v of combos(q)) {
