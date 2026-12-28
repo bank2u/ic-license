@@ -1,0 +1,1 @@
+{"name":"ic-license-prep","private":true,"type":"module","scripts":{"validate":"node tools/validate.mjs","build":"node tools/build.mjs","test":"node --test tools/*.test.mjs","start":"python3 -m http.server 8080"}}
