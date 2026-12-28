@@ -7,19 +7,13 @@ export function shuffle(a, rnd = Math.random) {
   return a;
 }
 
-function drawVars(vars, rnd) {
-  const out = {};
-  for (const [k, v] of Object.entries(vars)) {
-    if (v.values) out[k] = v.values[Math.floor(rnd() * v.values.length)];
-    else { const n = Math.floor((v.max - v.min) / v.step + 1e-9) + 1; out[k] = +(v.min + Math.floor(rnd() * n) * v.step).toFixed(8); }
-  }
-  return out;
-}
+export const valuesOf = v => v.values || Array.from({ length: Math.floor((v.max - v.min) / v.step + 1e-9) + 1 }, (_, i) => +(v.min + i * v.step).toFixed(8));
+const drawVars = (vars, rnd) => Object.fromEntries(Object.entries(vars).map(([k, v]) => { const xs = valuesOf(v); return [k, xs[Math.floor(rnd() * xs.length)]]; }));
 
-export function instantiate(q, rnd = Math.random) {
+export function instantiate(q, rnd = Math.random, fixed) {
   let scope = {};
   if (q.vars) {
-    scope = drawVars(q.vars, rnd);
+    scope = fixed ? { ...fixed } : drawVars(q.vars, rnd);
     for (const [k, e] of Object.entries(q.calc || {})) scope[k] = new Function(...Object.keys(scope), `return (${e})`)(...Object.values(scope));
   }
   const fill = s => String(s).replace(/\{\{\s*(\w+)\s*(?:\|\s*(\d+))?\s*\}\}/g, (_, k, d) => {
@@ -27,7 +21,7 @@ export function instantiate(q, rnd = Math.random) {
     if (v === undefined || (typeof v === 'number' && !Number.isFinite(v))) throw new Error(`${q.id}: ค่า ${k} ใช้ไม่ได้`);
     if (typeof v !== 'number') return v;
     const r = +v.toFixed(d ?? 4) || 0;
-    return r.toLocaleString('en-US', d === undefined ? { maximumFractionDigits: 4 } : { minimumFractionDigits: +d, maximumFractionDigits: +d });
+    return r.toLocaleString('en-US', d === undefined ? { maximumFractionDigits: 4 } : { minimumFractionDigits: +d, maximumFractionDigits: +d }).replace('-', '−');
   });
   return { ...q, stem: fill(q.stem), choices: q.choices.map(fill), why: q.why.map(fill) };
 }
