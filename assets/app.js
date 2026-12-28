@@ -198,7 +198,7 @@ addEventListener('hashchange', e => {
   route().then(() => {
     const cur = $('.idx [aria-current]');
     if (inDir && wide) { scrollTo(0, y); cur?.focus({ preventScroll: true }); }
-    else if (inDir && /^#\/?$/.test(location.hash)) { scrollTo(0, backY); main.focus({ preventScroll: true }); }
+    else if (inDir && /^#?\/?$/.test(location.hash)) { scrollTo(0, backY); main.focus({ preventScroll: true }); }
     else { main.focus({ preventScroll: true }); scrollTo(0, 0); }
   });
 });
